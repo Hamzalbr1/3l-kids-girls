@@ -5,7 +5,7 @@
  */
 'use strict';
 const PREFIX = '3l-kids-girls:';
-const CACHE = '3l-kids-girls:1.0.0-4144f0d222';
+const CACHE = '3l-kids-girls:1.0.0-d839cd8109';
 const LEGACY = new RegExp('^3l-kids-girls-[0-9]');
 const FILES = [
   "./",
@@ -88,7 +88,9 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the browser's HTTP cache (GitHub Pages keeps files up to 10 minutes),
+  // so an update never stores an old copy of a file inside the new cache.
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
